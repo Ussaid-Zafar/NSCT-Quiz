@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Full NSCT Question Bank Quiz</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); 
+            display: flex; 
+            justify-content: center; 
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px; 
+        }
+        
+        .container { 
+            background: white; 
+            max-width: 750px; 
+            width: 100%; 
+            padding: 40px; 
+            border-radius: 20px; 
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            animation: slideUp 0.5s ease-out;
+        }
+        
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .header { 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center; 
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+        
+        .stats { 
+            font-weight: 600; 
+            color: #667eea;
+            font-size: 1.1rem;
+        }
+        
+        .jump-section {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+        
+        .jump-section label {
+            color: #666;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+        
+        .question { 
+            font-size: 1.3rem; 
+            margin-bottom: 30px; 
+            color: #1a1a1b;
+            font-weight: 600;
+            line-height: 1.6;
+        }
+        
+        .options { 
+            display: grid; 
+            gap: 12px;
+            margin-bottom: 25px;
+        }
+        
+        .opt-btn { 
+            padding: 15px 18px; 
+            border: 2px solid #e0e0e0; 
+            border-radius: 10px; 
+            background: #f8f9fa;
+            cursor: pointer; 
+            text-align: left;
+            font-size: 1rem;
+            font-weight: 500;
+            color: #333;
+            transition: all 0.3s ease;
+        }
+        
+        .opt-btn:hover:not(:disabled) { 
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+            transform: translateX(8px);
+        }
+        
+        .opt-btn:disabled {
+            cursor: not-allowed;
+        }
+        
+        .correct { 
+            background: #d4edda !important; 
+            border-color: #28a745 !important;
+            color: #155724 !important;
+            font-weight: 600;
+        }
+        
+        .wrong { 
+            background: #f8d7da !important; 
+            border-color: #dc3545 !important;
+            color: #721c24 !important;
+            font-weight: 600;
+        }
+        
+        .nav-tools { 
+            display: flex; 
+            gap: 10px;
+            justify-content: center;
+        }
+        
+        input[type="number"] { 
+            width: 70px; 
+            padding: 10px 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            transition: border-color 0.3s ease;
+        }
+        
+        input[type="number"]:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        button {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        #next { 
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white; 
+            border: none; 
+            padding: 12px 30px; 
+            border-radius: 8px; 
+            cursor: pointer; 
+            display: none;
+            font-weight: 600;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        #next:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+        }
+        
+        .nav-tools button {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 10px rgba(102, 126, 234, 0.3);
+        }
+        
+        .nav-tools button:hover {
+            background: #764ba2;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <div class="stats" id="score-box">Score: 0 | Q: 1/1424</div>
+        <div class="jump-section">
+            <label for="jump-val">Jump to:</label>
+            <input type="number" id="jump-val" min="1" max="1424">
+            <button onclick="jumpToQ()">Go</button>
+        </div>
+    </div>
+
+    <div id="q-text" class="question">Loading questions...</div>
+    <div id="options" class="options"></div>
+    
+    <div class="nav-tools">
+        <button id="next" onclick="nextQuestion()">Next Question</button>
+    </div>
+</div>
+
+<script src="question.js"></script>
+<script>
+    let currentIdx = 0;
+    let score = 0;
+
+    function renderQuestion() {
+        const data = quizData[currentIdx];
+        document.getElementById('score-box').innerText = `Score: ${score} | Q: ${currentIdx + 1}/${quizData.length}`;
+        document.getElementById('q-text').innerText = `${currentIdx + 1}. ${data.q}`;
+        document.getElementById('next').style.display = 'none';
+        
+        const optContainer = document.getElementById('options');
+        optContainer.innerHTML = '';
+        
+        data.a.forEach((txt, i) => {
+            const btn = document.createElement('button');
+            btn.className = 'opt-btn';
+            btn.innerText = txt;
+            btn.onclick = () => selectOption(i, btn);
+            optContainer.appendChild(btn);
+        });
+    }
+
+    function selectOption(idx, btn) {
+        const correct = quizData[currentIdx].correct;
+        const allBtns = document.querySelectorAll('.opt-btn');
+        allBtns.forEach(b => b.disabled = true);
+
+        if(idx === correct) {
+            btn.classList.add('correct');
+            score++;
+        } else {
+            btn.classList.add('wrong');
+            allBtns[correct].classList.add('correct');
+        }
+        document.getElementById('next').style.display = 'block';
+    }
+
+    function nextQuestion() {
+        if(currentIdx < quizData.length - 1) {
+            currentIdx++;
+            renderQuestion();
+        } else {
+            alert("End of question bank reached!");
+        }
+    }
+
+    function jumpToQ() {
+        const val = parseInt(document.getElementById('jump-val').value);
+        if(val >= 1 && val <= quizData.length) {
+            currentIdx = val - 1;
+            renderQuestion();
+        }
+    }
+
+    window.onload = renderQuestion;
+</script>
+</body>
+</html>
